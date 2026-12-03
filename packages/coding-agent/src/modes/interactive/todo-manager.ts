@@ -27,31 +27,9 @@ export class TodoManager {
 	completeTodo(id: number): TodoItem | undefined {
 		const todo = this.todos.find((t) => t.id === id);
 		if (todo) {
-			todo.completed = !todo.completed;
+			todo.completed = true;
 		}
 		return todo;
-	}
-
-	removeTodo(id: number): boolean {
-		const index = this.todos.findIndex((t) => t.id === id);
-		if (index !== -1) {
-			this.todos.splice(index, 1);
-			return true;
-		}
-		return false;
-	}
-
-	clearCompleted(): number {
-		const initialLength = this.todos.length;
-		this.todos = this.todos.filter((t) => !t.completed);
-		return initialLength - this.todos.length;
-	}
-
-	clearAll(): number {
-		const count = this.todos.length;
-		this.todos = [];
-		this.nextId = 1;
-		return count;
 	}
 
 	getStats(): { total: number; completed: number; pending: number } {

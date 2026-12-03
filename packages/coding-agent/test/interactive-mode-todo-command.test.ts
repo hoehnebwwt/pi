@@ -6,7 +6,6 @@ type TodoCommandContext = {
 		addTodo: (text: string) => { id: number; text: string; completed: boolean };
 		listTodos: () => Array<{ id: number; text: string; completed: boolean }>;
 		completeTodo: (id: number) => { id: number; text: string; completed: boolean } | undefined;
-		clearAll: () => number;
 		getStats: () => { total: number; completed: number; pending: number };
 	};
 	showStatus: (message: string) => void;
@@ -28,7 +27,6 @@ describe("InteractiveMode /todo", () => {
 				addTodo,
 				listTodos: () => [],
 				completeTodo: () => undefined,
-				clearAll: () => 0,
 				getStats: () => ({ total: 0, completed: 0, pending: 0 }),
 			},
 			showStatus,
@@ -49,7 +47,6 @@ describe("InteractiveMode /todo", () => {
 				addTodo,
 				listTodos: () => [],
 				completeTodo: () => undefined,
-				clearAll: () => 0,
 				getStats: () => ({ total: 0, completed: 0, pending: 0 }),
 			},
 			showStatus,
@@ -73,7 +70,6 @@ describe("InteractiveMode /todo", () => {
 				addTodo: () => ({ id: 0, text: "", completed: false }),
 				listTodos: () => todos,
 				completeTodo: () => undefined,
-				clearAll: () => 0,
 				getStats: () => ({ total: 2, completed: 1, pending: 1 }),
 			},
 			showStatus,
@@ -95,7 +91,6 @@ describe("InteractiveMode /todo", () => {
 				addTodo: () => ({ id: 0, text: "", completed: false }),
 				listTodos: () => [],
 				completeTodo: () => undefined,
-				clearAll: () => 0,
 				getStats: () => ({ total: 0, completed: 0, pending: 0 }),
 			},
 			showStatus,
@@ -115,7 +110,6 @@ describe("InteractiveMode /todo", () => {
 				addTodo: () => ({ id: 0, text: "", completed: false }),
 				listTodos: () => [],
 				completeTodo,
-				clearAll: () => 0,
 				getStats: () => ({ total: 0, completed: 0, pending: 0 }),
 			},
 			showStatus,
@@ -136,7 +130,6 @@ describe("InteractiveMode /todo", () => {
 				addTodo: () => ({ id: 0, text: "", completed: false }),
 				listTodos: () => [],
 				completeTodo,
-				clearAll: () => 0,
 				getStats: () => ({ total: 0, completed: 0, pending: 0 }),
 			},
 			showStatus,
@@ -155,7 +148,6 @@ describe("InteractiveMode /todo", () => {
 				addTodo: () => ({ id: 0, text: "", completed: false }),
 				listTodos: () => [],
 				completeTodo: () => undefined,
-				clearAll: () => 0,
 				getStats: () => ({ total: 0, completed: 0, pending: 0 }),
 			},
 			showStatus,
@@ -166,27 +158,6 @@ describe("InteractiveMode /todo", () => {
 		expect(showStatus).toHaveBeenCalledWith("Usage: /todo complete <id>");
 	});
 
-	it("clears all todos", async () => {
-		const showStatus = vi.fn();
-		const clearAll = vi.fn(() => 3);
-
-		const context: TodoCommandContext = {
-			todoManager: {
-				addTodo: () => ({ id: 0, text: "", completed: false }),
-				listTodos: () => [],
-				completeTodo: () => undefined,
-				clearAll,
-				getStats: () => ({ total: 0, completed: 0, pending: 0 }),
-			},
-			showStatus,
-		};
-
-		await interactiveModePrototype.handleTodoCommand.call(context, "/todo clear");
-
-		expect(clearAll).toHaveBeenCalled();
-		expect(showStatus).toHaveBeenCalledWith("Cleared 3 todos");
-	});
-
 	it("shows usage for unknown action", async () => {
 		const showStatus = vi.fn();
 
@@ -195,7 +166,6 @@ describe("InteractiveMode /todo", () => {
 				addTodo: () => ({ id: 0, text: "", completed: false }),
 				listTodos: () => [],
 				completeTodo: () => undefined,
-				clearAll: () => 0,
 				getStats: () => ({ total: 0, completed: 0, pending: 0 }),
 			},
 			showStatus,
@@ -203,6 +173,6 @@ describe("InteractiveMode /todo", () => {
 
 		await interactiveModePrototype.handleTodoCommand.call(context, "/todo invalid");
 
-		expect(showStatus).toHaveBeenCalledWith("Usage: /todo <add|list|complete|clear> [args]");
+		expect(showStatus).toHaveBeenCalledWith("Usage: /todo <add|list|complete> [args]");
 	});
 });

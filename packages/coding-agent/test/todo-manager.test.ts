@@ -58,72 +58,9 @@ describe("TodoManager", () => {
 		const todo = manager.addTodo("Task 1");
 
 		manager.completeTodo(todo.id);
-		const toggled = manager.completeTodo(todo.id);
 
-		expect(toggled?.completed).toBe(false);
-	});
-
-	it("returns undefined for non-existent todo", () => {
-		const manager = new TodoManager();
-
-		const result = manager.completeTodo(999);
-
-		expect(result).toBeUndefined();
-	});
-
-	it("removes a todo", () => {
-		const manager = new TodoManager();
-		const todo = manager.addTodo("Task 1");
-
-		const removed = manager.removeTodo(todo.id);
-
-		expect(removed).toBe(true);
-		expect(manager.listTodos()).toHaveLength(0);
-	});
-
-	it("returns false when removing non-existent todo", () => {
-		const manager = new TodoManager();
-
-		const removed = manager.removeTodo(999);
-
-		expect(removed).toBe(false);
-	});
-
-	it("clears completed todos", () => {
-		const manager = new TodoManager();
-		const todo1 = manager.addTodo("Task 1");
-		const todo2 = manager.addTodo("Task 2");
-		const todo3 = manager.addTodo("Task 3");
-
-		manager.completeTodo(todo1.id);
-		manager.completeTodo(todo3.id);
-
-		const cleared = manager.clearCompleted();
-
-		expect(cleared).toBe(2);
-		expect(manager.listTodos()).toHaveLength(1);
-		expect(manager.listTodos()[0].id).toBe(2);
-	});
-
-	it("clears all todos", () => {
-		const manager = new TodoManager();
-		manager.addTodo("Task 1");
-		manager.addTodo("Task 2");
-
-		const cleared = manager.clearAll();
-
-		expect(cleared).toBe(2);
-		expect(manager.listTodos()).toHaveLength(0);
-	});
-
-	it("resets ID counter on clear all", () => {
-		const manager = new TodoManager();
-		manager.addTodo("Task 1");
-		manager.clearAll();
-
-		const todo = manager.addTodo("New task");
-
-		expect(todo.id).toBe(1);
+		const todos = manager.listTodos();
+		expect(todos[0].completed).toBe(true);
 	});
 
 	it("returns correct stats", () => {

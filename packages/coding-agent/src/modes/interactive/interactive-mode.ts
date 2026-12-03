@@ -7376,17 +7376,11 @@ export class InteractiveMode {
 					this.showStatus(`Todo #${id} not found`);
 					return;
 				}
-				const status = todo.completed ? "completed" : "uncompleted";
-				this.showStatus(`Todo #${id} ${status}`);
-				break;
-			}
-			case "clear": {
-				const count = this.todoManager.clearAll();
-				this.showStatus(`Cleared ${count} todos`);
+				this.showStatus(`Todo #${id} completed`);
 				break;
 			}
 			default: {
-				this.showStatus("Usage: /todo <add|list|complete|clear> [args]");
+				this.showStatus("Usage: /todo <add|list|complete> [args]");
 				break;
 			}
 		}
