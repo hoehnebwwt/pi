@@ -213,6 +213,7 @@ import {
 } from "./theme/theme.ts";
 import { InteractiveThemeController } from "./theme/theme-controller.ts";
 import { createInteractiveTui, createInteractiveTuiReference } from "./tui-renderer.ts";
+import { TodoManager } from "./todo-manager.ts";
 
 export { createInteractiveTui, createInteractiveTuiReference } from "./tui-renderer.ts";
 
@@ -662,6 +663,9 @@ export class InteractiveMode {
 
 	// Custom header from extension (undefined = use built-in header)
 	private customHeader: (Component & { dispose?(): void }) | undefined = undefined;
+
+	// Todo manager
+	private todoManager = new TodoManager();
 
 	private options: InteractiveModeOptions;
 	private readonly onRightClickPaste = (): void => {
@@ -3531,6 +3535,12 @@ export class InteractiveMode {
 			if (text === "/quit") {
 				this.editor.setText("");
 				await this.shutdown();
+				return;
+			}
+
+			if (text === "/todo" || text.startsWith("/todo ")) {
+				this.editor.setText("");
+				await this.handleTodoCommand(text);
 				return;
 			}
 
@@ -7323,6 +7333,63 @@ export class InteractiveMode {
 
 		this.bashComponent = undefined;
 		this.ui.requestRender();
+	}
+
+	private async handleTodoCommand(text: string): Promise<void> {
+		const args = text.slice(6).trim().split(/\s+/);
+		const action = args[0];
+
+		switch (action) {
+			case "add": {
+				const todoText = args.slice(1).join(" ");
+				if (!todoText) {
+					this.showStatus("Usage: /todo add <text>");
+					return;
+				}
+				const todo = this.todoManager.addTodo(todoText);
+				this.showStatus(`Added todo #${todo.id}: ${todo.text}`);
+				break;
+			}
+			case "list": {
+				const todos = this.todoManager.listTodos();
+				const stats = this.todoManager.getStats();
+				if (todos.length === 0) {
+					this.showStatus("No todos yet. Use /todo add <text> to create one.");
+					return;
+				}
+				let message = `Todos (${stats.completed}/${stats.total} completed):\n`;
+				for (const todo of todos) {
+					const check = todo.completed ? "\u2713" : "\u25cb";
+					message += `  ${check} #${todo.id}: ${todo.text}\n`;
+				}
+				this.showStatus(message);
+				break;
+			}
+			case "complete": {
+				const id = parseInt(args[1], 10);
+				if (isNaN(id)) {
+					this.showStatus("Usage: /todo complete <id>");
+					return;
+				}
+				const todo = this.todoManager.completeTodo(id);
+				if (!todo) {
+					this.showStatus(`Todo #${id} not found`);
+					return;
+				}
+				const status = todo.completed ? "completed" : "uncompleted";
+				this.showStatus(`Todo #${id} ${status}`);
+				break;
+			}
+			case "clear": {
+				const count = this.todoManager.clearAll();
+				this.showStatus(`Cleared ${count} todos`);
+				break;
+			}
+			default: {
+				this.showStatus("Usage: /todo <add|list|complete|clear> [args]");
+				break;
+			}
+		}
 	}
 
 	private async handleCompactCommand(customInstructions?: string): Promise<void> {
