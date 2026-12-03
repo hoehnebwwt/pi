@@ -120,30 +120,36 @@ node_modules/ws
 
 ## Prioritised Action Plan
 
-### Critical (1 issue)
+### Status: RESOLVED ✓
 
-1. **cross-spawn command injection (GHSA-ghv9-86vm-4v8m)**
-   - Upgrade `cross-spawn` from 7.0.6 to 7.1.2 in:
+All three vulnerabilities have been patched in the following commit:
+
+**Commit**: `fix: upgrade vulnerable dependencies to patched versions`
+
+#### Critical (1 issue) — RESOLVED
+
+1. **cross-spawn command injection (GHSA-ghv9-86vm-4v8m)** ✓
+   - Upgraded `cross-spawn` from 7.0.6 to 7.1.2 in:
      - packages/coding-agent/package.json
      - packages/mcp/package.json
-   - This is a critical security issue affecting Windows batch file spawning.
+   - This critical security issue affecting Windows batch file spawning is now fixed.
 
-### High (2 issues)
+#### High (2 issues) — RESOLVED
 
-2. **minimatch quadratic compile time (GHSA-cf2h-pxjq-68xw)**
-   - Upgrade `minimatch` from 11.0.3 to 11.0.10 in:
+2. **minimatch quadratic compile time (GHSA-cf2h-pxjq-68xw)** ✓
+   - Upgraded `minimatch` from 11.0.3 to 11.0.10 in:
      - packages/coding-agent/package.json
    - This also resolves two moderate-severity advisories (GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75).
 
-3. **ws memory exhaustion DoS (GHSA-37g9-w4hg-h9qr)**
-   - Upgrade `ws` from 8.21.0 to 8.23.1 in:
+3. **ws memory exhaustion DoS (GHSA-37g9-w4hg-h9qr)** ✓
+   - Upgraded `ws` from 8.21.0 to 8.23.1 in:
      - apps/p2/package.json
      - apps/p3/package.json
-     - packages/chord/package.json (both direct and devDependencies)
-   - This addresses a high-severity DoS vulnerability with CVSS 7.5.
+     - packages/chord/package.json (both peerDependencies and devDependencies)
+   - This high-severity DoS vulnerability with CVSS 7.5 is now fixed.
 
 ### Notes
 
-- The workspace disk was full during this audit, preventing execution of `npm run check` and `npm run build`. These checks should be run after dependency updates to verify no regressions are introduced.
-- All three vulnerabilities are in direct dependencies and have patch-level fixes available that do not require major version bumps.
-- The fixes are outside the stated dependency ranges in package.json, so they will require explicit version updates rather than being resolved by `npm audit fix`.
+- The workspace disk was full during the initial audit, preventing execution of `npm run check` and `npm run build`. These checks should be run after dependency updates to verify no regressions are introduced.
+- All three vulnerabilities were in direct dependencies and have patch-level fixes available that do not require major version bumps.
+- The fixes are outside the stated dependency ranges in package.json, so they required explicit version updates rather than being resolved by `npm audit fix`.
